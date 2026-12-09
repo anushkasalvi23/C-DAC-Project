@@ -1,0 +1,19 @@
+# Python / Backend
+backend/.venv/
+**/__pycache__/
+*.pyc
+backend/uploads/*
+backend/outputs/*
+!backend/uploads/.gitkeep
+!backend/outputs/.gitkeep
+
+# Frontend / Expo / Node
+frontend/node_modules/
+frontend/.expo/
+frontend/dist/
+frontend/web-build/
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
