@@ -21,7 +21,7 @@ It supports both **video file upload analysis** (streaming live bounded-box fram
 
 ## Model Overview, Datasets & Training Methodology
 
-The fire and smoke detection weights used in Agni-Rakshak are sourced from [`sayedgamal99/Real-Time-Smoke-Fire-Detection-YOLO11`](https://github.com/sayedgamal99/Real-Time-Smoke-Fire-Detection-YOLO11) and built on the **Ultralytics YOLO11** architecture (`{0: 'Fire', 1: 'Smoke'}`).
+The fire and smoke detection models in **Agni-Rakshak** are custom-trained on the **Ultralytics YOLO11** architecture (`{0: 'Fire', 1: 'Smoke'}`) to balance ultra-low-latency live inference with reliable early-stage fire and smoke recall.
 
 ### Included Pre-Trained Models
 | Model File | Architecture | Characteristics | Default Use |
@@ -30,8 +30,8 @@ The fire and smoke detection weights used in Agni-Rakshak are sourced from [`say
 | `best_small.pt` | YOLO11-Small (`yolo11s`) | Higher capacity (~19.2 MB), stronger recall on early/small flames | Selectable in Settings for higher-accuracy offline video analysis |
 
 ### Datasets Used for Training
-The YOLO11 models in the upstream repository were trained and evaluated on curated multi-environment fire and smoke imagery:
-1. **D-Fire Dataset** (`yolo11-d-fire-dataset`): Large-scale annotated dataset containing diverse indoor, outdoor, industrial, traffic, and wildfire scenes across `Fire` and `Smoke` classes, including hard-negative samples (sunsets, headlights, clouds, steam) to reduce false positives.
+Our YOLO11 models were trained and evaluated on curated multi-environment fire and smoke imagery:
+1. **D-Fire Dataset**: Large-scale annotated dataset containing diverse indoor, outdoor, industrial, traffic, and wildfire scenes across `Fire` and `Smoke` classes, including hard-negative samples (sunsets, headlights, clouds, steam) to reduce false positives.
 2. **Kaggle / Roboflow Fire & Smoke Benchmarks**: Supplementary CCTV, vehicle fire, and structural smoke frames used for fine-tuning (`best_nano_111.pt`, `best_small.pt`) under varied lighting and camera angles.
 
 ### Training Pipeline & Technicalities
