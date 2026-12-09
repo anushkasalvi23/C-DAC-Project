@@ -62,7 +62,7 @@ export default function App() {
         <View style={styles.brandRow}>
           <View style={styles.logoDot} />
           <View>
-            <Text style={styles.brandTitle}>PyroGuard AI</Text>
+            <Text style={styles.brandTitle}>Agni-Rakshak</Text>
             <Text style={styles.brandSub}>YOLO11 Fire & Smoke Detection</Text>
           </View>
         </View>

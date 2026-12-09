@@ -57,7 +57,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Fire & Smoke Detection API",
+    title="Agni-Rakshak — Fire & Smoke Detection API",
     description="YOLO11 real-time fire and smoke video detection backend with WebSockets",
     version="2.0.0",
     lifespan=lifespan,
