@@ -1,27 +1,24 @@
 {
-  "name": "agni-rakshak",
+  "name": "agni-rakshak-frontend",
+  "private": true,
   "version": "1.0.0",
-  "main": "index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
-    "@expo/metro-runtime": "~58.0.19",
-    "expo": "~58.1.2",
-    "expo-document-picker": "~58.0.5",
-    "expo-speech": "~58.0.4",
-    "expo-status-bar": "~58.0.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "react-native": "0.88.2",
-    "react-native-web": "^0.21.4"
+    "@clerk/clerk-react": "^5.61.12",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
-  },
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
-  },
-  "private": true
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
 }

@@ -1,6 +1,6 @@
 # Agni-Rakshak — Real-Time Fire & Smoke Detection System
 
-**Agni-Rakshak** is a full-stack, real-time Fire and Smoke Detection platform powered by **YOLO11**, a **Python FastAPI + Uvicorn** backend with **WebSocket streaming**, and a cross-platform **React Native / Expo (Web & Mobile)** application.
+**Agni-Rakshak** is a full-stack, real-time Fire and Smoke Detection platform powered by **YOLO11**, a **Python FastAPI + Uvicorn** backend with **WebSocket streaming**, and a **React + Vite** web application with **Clerk** authentication.
 
 It supports both **video file upload analysis** (streaming live bounded-box frames and instant voice alerts on the same screen, followed by a downloadable H.264 MP4) and **live camera monitoring** with 0 ms video display latency and sub-100 ms AI bounding-box overlays.
 
@@ -9,7 +9,7 @@ It supports both **video file upload analysis** (streaming live bounded-box fram
 ## Key Features
 
 - **Video Uploader & Live Same-Screen Output**: Upload `.mp4`, `.mov`, `.avi`, `.mkv`, `.webm`, or `.m4v` files (or run built-in sample clips) and watch live bounded-box frames stream directly below the uploader.
-- **Voice-Based Alerts**: Automatically speaks emergency warnings (`"Warning! Fire detected..."` / `"Caution! Smoke detected..."`) via `expo-speech` / Web Speech API + Web Audio alert tones the moment fire or smoke is detected, with **Speak** and **Mute** controls.
+- **Voice-Based Alerts**: Automatically speaks emergency warnings (`"Warning! Fire detected..."` / `"Caution! Smoke detected..."`) via the Web Speech API + Web Audio alert tones the moment fire or smoke is detected, with **Speak** and **Mute** controls.
 - **0 ms Live Camera Mode**: Streams browser webcam frames over WebSocket (`/ws/detect/live`) and draws bounding boxes on a transparent HTML5 `<canvas>` overlay over the native 60 FPS `<video>` feed.
 - **Bounded-Box Video Export**: Annotates frames with class labels (`FIRE`, `SMOKE`), confidence percentages, and a status bar, then transcodes to browser-compatible H.264 MP4 (`libx264`, `yuv420p`, `+faststart`) via FFmpeg.
 - **Multi-Screen App**:
@@ -57,9 +57,10 @@ Our YOLO11 models were trained and evaluated on curated multi-environment fire a
 - **Persistence**: Thread-safe JSON storage (`backend/data/settings.json` and `backend/data/history.json`).
 
 ### Frontend (`frontend/`)
-- **Framework**: Expo (React Native + React Native Web) with TypeScript.
+- **Framework**: React 19 + Vite + TypeScript, React Router, and custom (non-prebuilt) **Clerk** login/signup flows.
+- **Pages**: Landing, Login, Signup, and a protected dashboard (Home, Detect, History, Alerts, Settings, Profile) wired to the FastAPI backend.
 - **WebSocket Pipelining**: Live Camera mode captures frames via an offscreen canvas and schedules the next frame via `requestAnimationFrame` only after the previous response arrives, preventing frame queuing/lag while keeping the `<video>` display at native 60 FPS.
-- **Voice Synthesis**: Cross-platform `expo-speech` paired with a dual-tone Web Audio API chime for immediate audible alerts.
+- **Voice Synthesis**: Web Speech API paired with a dual-tone Web Audio API chime for immediate audible alerts.
 
 ---
 
@@ -105,15 +106,14 @@ Agni-Rakshak/
 │   └── run.py
 ├── frontend/
 │   ├── src/
-│   │   ├── components/VideoPlayerBox.tsx
-│   │   ├── screens/DetectScreen.tsx
-│   │   ├── screens/HistoryScreen.tsx
-│   │   ├── screens/SettingsScreen.tsx
+│   │   ├── components/ui.tsx
+│   │   ├── context/AppContext.tsx
+│   │   ├── pages/             # Landing, Login, Signup, DashboardLayout
+│   │   ├── pages/dashboard/   # Home, Detect, History, Alerts, Settings, Profile
 │   │   ├── api.ts
 │   │   ├── types.ts
-│   │   └── voiceAlert.ts
-│   ├── App.tsx
-│   ├── app.json
+│   │   └── voice.ts
+│   ├── .env.example           # VITE_CLERK_PUBLISHABLE_KEY
 │   └── package.json
 └── README.md
 ```
@@ -136,13 +136,14 @@ python -m venv .venv
 ```
 The API and WebSocket server will run at `http://localhost:8000` (Swagger UI at `http://localhost:8000/docs`).
 
-### 2. Start the Frontend (Expo React Native Web / Mobile)
+### 2. Start the Frontend (React + Vite)
 ```powershell
 cd frontend
+copy .env.example .env      # then set VITE_CLERK_PUBLISHABLE_KEY
 npm install
-npm run web
+npm run dev
 ```
-Open `http://localhost:8081` in your browser (or use `npm run android` / `npm run ios` for mobile).
+Open `http://localhost:5173` in your browser. The backend URL defaults to `http://localhost:8000` and can be changed in **Settings**.
 
 ---
 

@@ -1,121 +1,58 @@
-import { Platform } from "react-native";
-import {
-  DetectionRecord,
-  DetectionSettings,
-  HealthResponse,
-  PickedVideo,
-  SampleVideo,
-} from "./types";
+import type { DetectionRecord, DetectionSettings, HealthResponse, SampleVideo } from "./types";
 
-export const DEFAULT_API_URL = "http://localhost:8000";
+const STORAGE_KEY = "agni.apiUrl";
+export const DEFAULT_API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
 
-export function resolveVideoUrl(baseUrl: string, videoUrl: string): string {
-  if (videoUrl.startsWith("http://") || videoUrl.startsWith("https://")) {
-    return videoUrl;
+export const loadApiUrl = () => localStorage.getItem(STORAGE_KEY) || DEFAULT_API_URL;
+export const saveApiUrl = (url: string) => localStorage.setItem(STORAGE_KEY, url.replace(/\/+$/, ""));
+
+const clean = (u: string) => u.replace(/\/+$/, "");
+
+export function resolveVideoUrl(base: string, videoUrl: string) {
+  if (/^https?:\/\//i.test(videoUrl)) return videoUrl;
+  return `${clean(base)}${videoUrl.startsWith("/") ? "" : "/"}${videoUrl}`;
+}
+
+export function toWsUrl(base: string, path: string) {
+  return clean(base).replace(/^https:/i, "wss:").replace(/^http:/i, "ws:") + path;
+}
+
+async function request<T>(base: string, path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${clean(base)}${path}`, init);
+  } catch {
+    throw new Error(`Cannot reach the backend at ${clean(base)}. Is it running?`);
   }
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const cleanPath = videoUrl.startsWith("/") ? videoUrl : `/${videoUrl}`;
-  return `${cleanBase}${cleanPath}`;
-}
-
-export function toWsUrl(baseUrl: string, path: string): string {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const wsBase = cleanBase
-    .replace(/^https:\/\//i, "wss://")
-    .replace(/^http:\/\//i, "ws://");
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  return `${wsBase}${cleanPath}`;
-}
-
-async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
     try {
-      const data = await res.json();
-      if (data?.detail) {
-        detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
-      }
-    } catch {
-      // ignore non-JSON error body
-    }
+      const d = await res.json();
+      if (d?.detail) detail = typeof d.detail === "string" ? d.detail : JSON.stringify(d.detail);
+    } catch { /* non-JSON body */ }
     throw new Error(detail);
   }
-  return (await res.json()) as T;
+  return res.json() as Promise<T>;
 }
 
-export async function getHealth(baseUrl: string): Promise<HealthResponse> {
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/health`);
-  return handleResponse<HealthResponse>(res);
-}
-
-export async function listSamples(baseUrl: string): Promise<SampleVideo[]> {
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/samples`);
-  return handleResponse<SampleVideo[]>(res);
-}
-
-export async function stageVideoUpload(
-  baseUrl: string,
-  video: PickedVideo
-): Promise<{ job_id: string; filename: string }> {
-  const formData = new FormData();
-
-  if (Platform.OS === "web" && video.file) {
-    formData.append("file", video.file, video.name);
-  } else {
-    formData.append("file", {
-      uri: video.uri,
-      name: video.name,
-      type: video.mimeType || "video/mp4",
-    } as unknown as Blob);
-  }
-
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/detect/upload`, {
-    method: "POST",
-    body: formData,
-  });
-  return handleResponse<{ job_id: string; filename: string }>(res);
-}
-
-export async function stageSampleVideo(
-  baseUrl: string,
-  sampleName: string
-): Promise<{ job_id: string; filename: string }> {
-  const res = await fetch(
-    `${baseUrl.replace(/\/+$/, "")}/api/detect/sample-init/${encodeURIComponent(sampleName)}`,
-    { method: "POST" }
-  );
-  return handleResponse<{ job_id: string; filename: string }>(res);
-}
-
-export async function getHistory(baseUrl: string): Promise<DetectionRecord[]> {
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/history`);
-  return handleResponse<DetectionRecord[]>(res);
-}
-
-export async function deleteHistoryItem(
-  baseUrl: string,
-  jobId: string
-): Promise<{ deleted: string }> {
-  const res = await fetch(
-    `${baseUrl.replace(/\/+$/, "")}/api/history/${encodeURIComponent(jobId)}`,
-    { method: "DELETE" }
-  );
-  return handleResponse<{ deleted: string }>(res);
-}
-
-export async function getSettings(baseUrl: string): Promise<DetectionSettings> {
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/settings`);
-  return handleResponse<DetectionSettings>(res);
-}
-
-export async function updateSettings(
-  baseUrl: string,
-  settings: DetectionSettings
-): Promise<DetectionSettings> {
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/settings`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(settings),
-  });
-  return handleResponse<DetectionSettings>(res);
-}
+export const api = {
+  health: (b: string) => request<HealthResponse>(b, "/api/health"),
+  samples: (b: string) => request<SampleVideo[]>(b, "/api/samples"),
+  history: (b: string) => request<DetectionRecord[]>(b, "/api/history"),
+  deleteHistory: (b: string, id: string) =>
+    request<{ deleted: string }>(b, `/api/history/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  settings: (b: string) => request<DetectionSettings>(b, "/api/settings"),
+  updateSettings: (b: string, s: DetectionSettings) =>
+    request<DetectionSettings>(b, "/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(s),
+    }),
+  stageUpload: (b: string, file: File) => {
+    const fd = new FormData();
+    fd.append("file", file, file.name);
+    return request<{ job_id: string; filename: string }>(b, "/api/detect/upload", { method: "POST", body: fd });
+  },
+  stageSample: (b: string, name: string) =>
+    request<{ job_id: string; filename: string }>(b, `/api/detect/sample-init/${encodeURIComponent(name)}`, { method: "POST" }),
+};

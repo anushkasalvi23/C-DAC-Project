@@ -43,14 +43,6 @@ export interface HealthResponse {
   available_models: string[];
 }
 
-export interface PickedVideo {
-  name: string;
-  uri: string;
-  mimeType?: string;
-  size?: number;
-  file?: File;
-}
-
 export interface WsFrameMessage {
   type: "frame";
   frame_index?: number;
