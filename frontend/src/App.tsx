@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { AuthenticateWithRedirectCallback, useAuth } from "@clerk/clerk-react";
+import { AuthenticateWithRedirectCallback, useAuth, useUser } from "@clerk/clerk-react";
 import type { ReactNode } from "react";
+import { api, loadApiUrl } from "./api";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -25,30 +27,59 @@ function GuestOnly({ children }: { children: ReactNode }) {
   return isSignedIn ? <Navigate to="/dashboard" replace /> : <>{children}</>;
 }
 
+function UserProfileSync() {
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  const { isLoaded: userLoaded, user } = useUser();
+  const syncedUserId = useRef<string | null>(null);
+  const userId = user?.id;
+  const email = user?.primaryEmailAddress?.emailAddress ?? null;
+  const fullName = user?.fullName ?? null;
+
+  useEffect(() => {
+    if (!authLoaded || !userLoaded) return;
+    if (!isSignedIn || !userId) {
+      syncedUserId.current = null;
+      return;
+    }
+    if (syncedUserId.current === userId) return;
+
+    syncedUserId.current = userId;
+    void api.me(loadApiUrl(), { email, full_name: fullName }).catch((error: unknown) => {
+      syncedUserId.current = null;
+      console.error("Could not sync the signed-in user with the backend.", error);
+    });
+  }, [authLoaded, isSignedIn, userLoaded, userId, email, fullName]);
+
+  return null;
+}
+
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
-      <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />
-      <Route
-        path="/sso-callback"
-        element={
-          <AuthenticateWithRedirectCallback
-            signInFallbackRedirectUrl="/dashboard"
-            signUpFallbackRedirectUrl="/dashboard"
-          />
-        }
-      />
-      <Route path="/dashboard" element={<Protected><DashboardLayout /></Protected>}>
-        <Route index element={<Home />} />
-        <Route path="detect" element={<Detect />} />
-        <Route path="history" element={<History />} />
-        <Route path="alerts" element={<Alerts />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="profile" element={<Profile />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <UserProfileSync />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
+        <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />
+        <Route
+          path="/sso-callback"
+          element={
+            <AuthenticateWithRedirectCallback
+              signInFallbackRedirectUrl="/dashboard"
+              signUpFallbackRedirectUrl="/dashboard"
+            />
+          }
+        />
+        <Route path="/dashboard" element={<Protected><DashboardLayout /></Protected>}>
+          <Route index element={<Home />} />
+          <Route path="detect" element={<Detect />} />
+          <Route path="history" element={<History />} />
+          <Route path="alerts" element={<Alerts />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }

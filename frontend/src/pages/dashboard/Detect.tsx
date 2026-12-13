@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { api, resolveVideoUrl, toWsUrl } from "../../api";
+import { api, resolveVideoUrl, sendWebSocketAuth, toWsUrl } from "../../api";
 import { useApp } from "../../context/AppContext";
 import { stopVoiceAlert, triggerVoiceAlert } from "../../voice";
 import type { DetectionRecord, LiveBox, SampleVideo, WsFrameMessage, WsLiveBoxesMessage, WsMessage } from "../../types";
@@ -20,6 +20,7 @@ export default function Detect() {
 
   const [camOn, setCamOn] = useState(false);
   const [camStatus, setCamStatus] = useState<WsLiveBoxesMessage | null>(null);
+  const [cameraLocation, setCameraLocation] = useState("");
 
   const videoWs = useRef<WebSocket | null>(null);
   const camWs = useRef<WebSocket | null>(null);
@@ -91,8 +92,21 @@ export default function Detect() {
       else if (msg.type === "complete") { finished = true; setRecord(msg.record); addRecord(msg.record); setStreaming(false); closeVideoWs(); }
       else if (msg.type === "error") { finished = true; setError(msg.detail || "Detection failed."); setStreaming(false); closeVideoWs(); }
     };
+    ws.onopen = () => {
+      void sendWebSocketAuth(ws).catch((e: unknown) => {
+        finished = true;
+        setStreaming(false);
+        setError(e instanceof Error ? e.message : "Could not authenticate the detection stream.");
+        closeVideoWs();
+      });
+    };
     ws.onerror = () => { setError("WebSocket connection error. Check that the backend is running."); setStreaming(false); };
-    ws.onclose = () => { if (!finished) { setStreaming(false); setError("Connection closed before detection finished."); } };
+    ws.onclose = (event) => {
+      if (!finished) {
+        setStreaming(false);
+        setError(event.code === 4401 ? "Authentication failed. Please sign in again." : "Connection closed before detection finished.");
+      }
+    };
   };
 
   const begin = async (fn: () => Promise<{ job_id: string }>) => {
@@ -155,9 +169,21 @@ export default function Detect() {
       requestAnimationFrame(async () => {
         if (videoEl.current) { videoEl.current.srcObject = ms; try { await videoEl.current.play(); } catch { /* muted autoplay */ } }
       });
-      const ws = new WebSocket(toWsUrl(apiUrl, "/ws/detect/live"));
+      const wsUrl = toWsUrl(apiUrl, "/ws/detect/live");
+      const query = new URLSearchParams();
+      const location = cameraLocation.trim();
+      if (location) query.set("location_label", location);
+      const queryString = query.toString();
+      const ws = new WebSocket(queryString ? `${wsUrl}?${queryString}` : wsUrl);
       camWs.current = ws;
-      ws.onopen = sendNext;
+      ws.onopen = () => {
+        void sendWebSocketAuth(ws)
+          .then(sendNext)
+          .catch((e: unknown) => {
+            setError(e instanceof Error ? e.message : "Could not authenticate the live camera.");
+            stopCamera();
+          });
+      };
       ws.onmessage = (ev) => {
         inFlight.current = false;
         const msg = JSON.parse(ev.data) as WsMessage;
@@ -166,7 +192,12 @@ export default function Detect() {
         if (camActive.current) requestAnimationFrame(sendNext);
       };
       ws.onerror = () => { setError("Live WebSocket error. Verify the backend is running."); stopCamera(); };
-      ws.onclose = () => { if (camActive.current) stopCamera(); };
+      ws.onclose = (event) => {
+        if (camActive.current) {
+          if (event.code === 4401) setError("Authentication failed. Please sign in again.");
+          stopCamera();
+        }
+      };
     } catch (e) {
       stopCamera();
       setError(e instanceof Error ? e.message : "Unable to access the camera.");
@@ -258,6 +289,17 @@ export default function Detect() {
             <div><h3>Live camera detection</h3><p>Frames are analysed by the nano model in real time.</p></div>
             <button className={`btn ${camOn ? "btn-dark" : "btn-primary"}`} disabled={!online} onClick={camOn ? stopCamera : startCamera}>{camOn ? "Stop camera" : "Start camera"}</button>
           </div>
+          <label className="camera-location">
+            <span>Camera location (optional)</span>
+            <input
+              className="plain-input"
+              maxLength={120}
+              placeholder="e.g. North warehouse"
+              value={cameraLocation}
+              onChange={(e) => setCameraLocation(e.target.value)}
+              disabled={camOn}
+            />
+          </label>
           {alertBox(camStatus, camOn ? "Analysing…" : "Start the camera to begin monitoring.")}
           <div className="cam" style={{ display: camOn ? "block" : "none" }}>
             <video ref={videoEl} muted playsInline className="media" />

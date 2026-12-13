@@ -26,6 +26,7 @@ class DetectionSummary(BaseModel):
     first_fire_sec: Optional[float] = None
     first_smoke_sec: Optional[float] = None
     total_detections: int
+    peak_fire_area_ratio: float = 0.0
 
 
 class DetectionRecord(BaseModel):
@@ -39,6 +40,8 @@ class DetectionRecord(BaseModel):
     alert_message: str
     video_url: str
     summary: DetectionSummary
+    severity_score: float = 0.0
+    severity_level: str = "NONE"
 
 
 class JsonStorage:

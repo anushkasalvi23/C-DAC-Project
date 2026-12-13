@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { resolveVideoUrl } from "../../api";
 import { useApp } from "../../context/AppContext";
-import { Spinner } from "../../components/ui";
+import { SeverityBadge, Spinner } from "../../components/ui";
 import { triggerVoiceAlert } from "../../voice";
 import type { DetectionRecord } from "../../types";
 
@@ -29,6 +29,7 @@ export function RecordCard({ r, open, onToggle }: { r: DetectionRecord; open: bo
           {r.fire_detected && <span className="prio high">Fire</span>}
           {r.smoke_detected && <span className="prio medium">Smoke</span>}
           {!r.alert_triggered && <span className="prio low">Clear</span>}
+          <SeverityBadge level={r.severity_level} score={r.severity_score} />
         </div>
       </div>
       <p className="rec-msg">{r.alert_message}</p>

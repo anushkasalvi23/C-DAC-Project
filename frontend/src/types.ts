@@ -1,3 +1,5 @@
+export type SeverityLevel = "NONE" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+
 export interface DetectionSummary {
   total_frames: number;
   fps: number;
@@ -9,6 +11,7 @@ export interface DetectionSummary {
   first_fire_sec: number | null;
   first_smoke_sec: number | null;
   total_detections: number;
+  peak_fire_area_ratio: number;
 }
 
 export interface DetectionRecord {
@@ -22,6 +25,22 @@ export interface DetectionRecord {
   alert_message: string;
   video_url: string;
   summary: DetectionSummary;
+  severity_score: number;
+  severity_level: SeverityLevel;
+}
+
+export interface LiveIncident {
+  id: string;
+  started_at: string;
+  ended_at: string | null;
+  fire_detected: boolean;
+  smoke_detected: boolean;
+  max_fire_confidence: number | null;
+  max_smoke_confidence: number | null;
+  peak_fire_area_ratio: number | null;
+  severity_score: number | null;
+  severity_level: SeverityLevel | null;
+  location_label: string | null;
 }
 
 export interface DetectionSettings {
@@ -88,6 +107,9 @@ export interface WsLiveBoxesMessage {
   alert_message: string;
   max_fire_confidence: number;
   max_smoke_confidence: number;
+  peak_fire_area_ratio?: number;
+  severity_score?: number;
+  severity_level?: SeverityLevel;
   boxes: LiveBox[];
   inference_ms: number;
 }

@@ -1,5 +1,6 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import type { SeverityLevel } from "../types";
 
 export function Logo({ size = 28 }: { size?: number }) {
   return (
@@ -18,6 +19,18 @@ export function Spinner({ full }: { full?: boolean }) {
     <div className={full ? "spinner-full" : undefined}>
       <div className="spinner" />
     </div>
+  );
+}
+
+export function SeverityBadge({ level, score }: { level: SeverityLevel; score: number }) {
+  return (
+    <span
+      className={`severity-badge severity-${level.toLowerCase()}`}
+      aria-label={`Severity ${level}, score ${score.toFixed(1)}`}
+      title={`Severity score ${score.toFixed(1)}`}
+    >
+      {level}<small>{score.toFixed(1)}</small>
+    </span>
   );
 }
 
