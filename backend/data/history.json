@@ -1,5 +1,51 @@
 [
   {
+    "job_id": "cfbe26db46e2",
+    "filename": "7003201-hd_1920_1080_24fps (1).mp4",
+    "created_at": "2026-12-13T12:44:50.117780+00:00",
+    "model_name": "best_nano_111.pt",
+    "fire_detected": true,
+    "smoke_detected": true,
+    "alert_triggered": true,
+    "alert_message": "Warning! Fire and smoke detected. Immediate attention required.",
+    "video_url": "/api/outputs/cfbe26db46e2_detected.mp4",
+    "summary": {
+      "total_frames": 622,
+      "fps": 5.99,
+      "duration_sec": 103.77,
+      "fire_frames": 155,
+      "smoke_frames": 256,
+      "max_fire_confidence": 0.6638,
+      "max_smoke_confidence": 0.7951,
+      "first_fire_sec": 0.0,
+      "first_smoke_sec": 11.68,
+      "total_detections": 498
+    }
+  },
+  {
+    "job_id": "d5827e3dee59",
+    "filename": "7003201-hd_1920_1080_24fps (1).mp4",
+    "created_at": "2026-12-13T12:02:45.576103+00:00",
+    "model_name": "best_nano_111.pt",
+    "fire_detected": true,
+    "smoke_detected": true,
+    "alert_triggered": true,
+    "alert_message": "Warning! Fire and smoke detected. Immediate attention required.",
+    "video_url": "/api/outputs/d5827e3dee59_detected.mp4",
+    "summary": {
+      "total_frames": 622,
+      "fps": 5.99,
+      "duration_sec": 103.77,
+      "fire_frames": 155,
+      "smoke_frames": 256,
+      "max_fire_confidence": 0.6638,
+      "max_smoke_confidence": 0.7951,
+      "first_fire_sec": 0.0,
+      "first_smoke_sec": 11.68,
+      "total_detections": 498
+    }
+  },
+  {
     "job_id": "2caa7927e21b",
     "filename": "fire-test.mp4",
     "created_at": "2026-12-09T17:28:28.144238+00:00",

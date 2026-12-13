@@ -1,6 +1,6 @@
 {
   "model_name": "best_nano_111.pt",
-  "fire_confidence": 0.20,
+  "fire_confidence": 0.2,
   "smoke_confidence": 0.12,
   "iou_threshold": 0.25,
   "voice_alert_enabled": true
