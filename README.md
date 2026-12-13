@@ -151,5 +151,6 @@ Open `http://localhost:5173` in your browser. The backend URL defaults to `http:
 
 - **Apurv Saktepar**
 - **Anushka Salvi**
-- **Nisha Pragane**
 - **Vedant Bhakare**
+- **Nisha Pragane**
+
